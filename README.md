@@ -70,7 +70,7 @@ Artifacts land in `artifacts/<artifact_id>/targets/<target>/<subtarget>/` plus
 ## Layout
 
 ```
-inventory/            hosts, group/shared vars, per-machine build_variants, knob schema
+inventory/            hosts, shared vars (router_requirements.yml), per-machine build_variants, knob schema
 playbooks/            build / info / bootstrap / validate_knobs / host_keys / cleanup
 roles/buildroot/      the source backend: preflight, tree+feeds, config, overlay,
                       container build, artifact fetch, metadata, info

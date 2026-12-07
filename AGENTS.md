@@ -65,7 +65,7 @@ lives in `roles/buildroot/`; the opt-in key-only SSH hardening lives in
 
 ## Variant schema
 
-Shared with the ImageBuilder project (`packages`, `system`, `network`,
+Shared with the ImageBuilder project (`role`, `packages`, `system`, `network`,
 `administration`, `statistics`, `custom_overlay`, `extra_firmware_name`,
 `disabled_services`, `rootfs_partsize`), plus one source-only block that also
 carries the device profile:
@@ -73,6 +73,7 @@ carries the device profile:
 ```yaml
 build_variants:
   - name: main
+    role: router
     source:
       ref: v25.12.6                 # [REQUIRED] tag/branch/commit-ish (pinned)
       target: mediatek/filogic      # [REQUIRED] <target>/<subtarget>
@@ -108,6 +109,9 @@ re-tagged under a name it did not build.
 - **`packages`** with a `-` prefix is written as `# CONFIG_PACKAGE_x is not set`
   (the source tree has no ImageBuilder `PACKAGES="-pkg"` syntax), and the build
   asserts the package is absent from the generated `.manifest`.
+- **`role: router`** merges `inventory/group_vars/all/router_requirements.yml`
+  into `packages`; the existing requested-package check then verifies every
+  merged entry in the `.manifest`. `ap`/`generic` variants do not inherit it.
 - **`disabled_services`** has no make variable in a source build: the generated
   overlay disables the services at first boot.
 - **Cache key** = `<target>-<ref>-<sha1(kernel options)[0:8]>`, so two variants
