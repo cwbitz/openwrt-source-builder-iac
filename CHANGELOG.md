@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.2](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.5.1...v0.5.2) (2026-12-07)
+
+
+### Features
+
+* **buildroot:** merge shared router prerequisites into router variants ([#63](https://github.com/cwbitz/openwrt-source-builder-iac/issues/63)) ([59f4b89](https://github.com/cwbitz/openwrt-source-builder-iac/commit/59f4b89636905bcb67969804a73ef4fdf2b31d25))
+
 ## [0.5.1](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.5.0...v0.5.1) (2026-11-27)
 
 
