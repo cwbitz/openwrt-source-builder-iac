@@ -98,8 +98,8 @@ source:
 
 ### Extra feeds
 
-A package that lives outside the tree's default feeds (for example the Suricata
-package) needs its feed declared in `source.feeds`:
+A package that lives outside the tree's default feeds needs its feed declared in
+`source.feeds`:
 
 ```yaml
 source:
