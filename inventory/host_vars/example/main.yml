@@ -109,6 +109,8 @@ build_variants:
       - dnsmasq-full
       - "-wpad-basic-mbedtls"
       - wpad-mbedtls
+      - python3
+      - ca-bundle
       - openssl-util
       - openssh-sftp-server
       - rsync
@@ -119,8 +121,6 @@ build_variants:
       - nping
       - conntrack
       - tcpdump
-      - python3
-      - ca-bundle
     # [OPTIONAL] control-node directory copied over the image rootfs after the
     # module overlays; e.g. "{{ inventory_dir }}/custom/{{ inventory_hostname }}/{{ build_variant.name }}".
     custom_overlay: ""
