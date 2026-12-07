@@ -32,6 +32,8 @@ build_apt_mirror: "{{ ((mirrors | default({}, true)).apt | default('', true)) | 
 
 build_id: "{{ inventory_hostname }}-{{ (build_variant | default({})).name | default('') }}"
 builder_workdir: "{{ build_dir }}/work/{{ build_id }}"
+variant_role: "{{ (build_variant | default({})).role | default('generic') }}"
+router_requirements_file: "{{ project_root }}/inventory/group_vars/all/router_requirements.yml"
 
 # The source tree is cached by (target, ref, kernel-option set): a different
 # kernel configuration forces a full kernel + kmod rebuild, so separate trees

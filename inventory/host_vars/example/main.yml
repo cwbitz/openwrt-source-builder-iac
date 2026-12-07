@@ -20,6 +20,8 @@ source_min_free_gb: 25
 
 build_variants:
   - name: main
+    # [OPTIONAL] router/ap/generic; `router` merges inventory/group_vars/all/router_requirements.yml.
+    role: router
     # [REQUIRED] OpenWrt source build settings.
     source:
       # [REQUIRED] tag, branch or commit-ish; pin a tag for reproducible builds.
@@ -104,17 +106,9 @@ build_variants:
     # [OPTIONAL] exact package list; '-' removes a package from the base image.
     # The statistics module installs its own packages; list non-module packages here.
     packages:
-      - luci
       - "-dnsmasq"
-      - dnsmasq-full
       - "-wpad-basic-mbedtls"
-      - wpad-mbedtls
-      - python3
-      - ca-bundle
-      - openssl-util
-      - openssh-sftp-server
       - rsync
-      - curl
       - vim-full
       - diffutils
       - bind-dig

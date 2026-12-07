@@ -37,6 +37,8 @@ artifact_id: >-
         'config:' ~ (source.config | default([]) | sort | join(',')),
         'feeds:' ~ (source_feed_lines | default([]) | sort | join(',')),
         'packages:' ~ (packages | default([]) | sort | join(',')),
+        'role:' ~ (variant_role | default('generic')),
+        'requires:' ~ (((router_requirements | default([])) if variant_role == 'router' else []) | sort | join(',')),
         'profile:' ~ (target_profile | default('')),
         'rootfs:' ~ (rootfs_partsize | default('')),
         'name:' ~ (extra_firmware_name | default(''))] | join('|') | hash('sha1'))[0:8]

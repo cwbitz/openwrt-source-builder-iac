@@ -46,6 +46,7 @@ is optional and falls back to the role default.
 | Key | Meaning |
 |-----|---------|
 | `name` | Variant name; forms the build id `<machine>-<variant>` |
+| `role` | `router`, `ap` or `generic` (default `generic`); `router` merges `inventory/group_vars/all/router_requirements.yml` |
 | `source` | **[REQUIRED]** the source build block (see below) |
 | `source.profile` | **[REQUIRED]** device profile from `target/linux/<target>/<subtarget>/profiles` (`make info` lists them) |
 | `packages` | Exact package list; a `-pkg` entry removes the package from the image (see [Packages](#packages)) |
@@ -262,8 +263,24 @@ The `statistics` module owns its packages: it removes any `luci-app-statistics` 
 `collectd-mod-*` entries from this list and adds the set matching the enabled
 features. Listing them here is harmless.
 
-The base set is in `inventory/host_vars/example/main.yml` and can be copied per
-variant.
+### Router prerequisites
+
+A variant with `role: router` merges the committed
+`inventory/group_vars/all/router_requirements.yml` into the package list before
+the source build writes the kconfig: Python, the Ansible transfer/TLS packages,
+firewall4/nftables, PPPoE, dnsmasq-full, wpad, LuCI and the kmods the router
+slices (SQM, honk, openNDS) need. The file is the single source of truth; do not
+repeat those entries per variant. A router variant may still remove a package
+explicitly, but removing a required one fails the conflict check.
+
+The merged entries are covered by the existing build checks: every requested
+package is asserted to survive `make defconfig` and to appear in the final
+`.manifest`. A non-router variant (`ap`, `generic`) does not inherit the list.
+
+The example's `main` variant is a router and only lists its own additions; the
+shared set lives in the requirements file. Keep this list identical to the
+`openwrt-image-builder-iac` copy: both projects build the same router image, and
+the two repositories cannot read each other in CI.
 
 Translations are not a package entry: LuCI's per-language `luci-i18n-*` packages
 have no prompt in kconfig, so `CONFIG_PACKAGE_luci-i18n-base-zh-cn=y` is ignored
@@ -277,7 +294,7 @@ To resize a rootfs on the device, include `e2fsprogs` (`resize2fs`), `parted`, a
 ### Ansible management
 
 To let Ansible manage the built router with Python-based modules, include these
-packages:
+packages (a `role: router` variant gets them from `router_requirements.yml`):
 
 | Package | Purpose |
 |---------|---------|

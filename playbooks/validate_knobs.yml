@@ -40,6 +40,8 @@
         that:
           - item.name is defined and item.name is string and (item.name | length) > 0
           - item.name is match('^[A-Za-z0-9][A-Za-z0-9_.-]*$')
+          - item.role | default('generic') is string
+          - item.role | default('generic') in ['router', 'ap', 'generic']
           - item.custom_overlay | default('') is string
           - item.extra_firmware_name | default('') is string
           - item.disabled_services | default('') is string
