@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.3](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.5.2...v0.5.3) (2026-12-08)
+
+
+### Features
+
+* **make:** refresh the SSH host keys before building ([1a645b9](https://github.com/cwbitz/openwrt-source-builder-iac/commit/1a645b9dce1d528303f30c6ac1c57f3bab56c2ab))
+
+
+### Bug Fixes
+
+* **buildroot:** request nftables-json instead of the virtual nftables ([715ca5a](https://github.com/cwbitz/openwrt-source-builder-iac/commit/715ca5a9458b4866409e42720d03f953fc638125))
+
 ## [0.5.2](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.5.1...v0.5.2) (2026-12-07)
 
 
