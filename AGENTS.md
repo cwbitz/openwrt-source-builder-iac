@@ -33,6 +33,7 @@ lives in `roles/buildroot/`; the opt-in key-only SSH hardening lives in
 - `make build` / `make info` — build every variant (machines in parallel) / query
   the pinned ref and profile list; limit the reachable machines with
   `HOST=<machine>` (or `HOST=a,b`) and select task slices with `TAGS=<tags>`.
+  `build` refreshes the host keys first; pass `REBUILD=1` after a host rebuild.
 - `make prune [PURGE=1]` — prune this project's caches on the builder
   (`work/` + `ccache/`; `PURGE=1` also drops `source/`, `dl/`, `image/`); limit
   the machines with `HOST=<machine>`.
@@ -51,7 +52,7 @@ lives in `roles/buildroot/`; the opt-in key-only SSH hardening lives in
   `yamllint` + `shellcheck` + the operator-example audit + the knob validation +
   `scripts/check_repo_privacy.py` + `gitleaks`; run by CI), `make test` (helper
   unit suite), `vault-init` (the vault password file), `hostkeys` (the SSH
-  host-key refresh that `bootstrap-accounts` runs first) and the `ensure-*` /
+  host-key refresh that `bootstrap-accounts` and `build` run first) and the `ensure-*` /
   `agent-*` / `keychain-*` / `run-playbook` helpers. `make build` and `make lint`
   assert every operator knob against `inventory/knob_schema.yml` through
   `playbooks/validate_knobs.yml`.
@@ -259,8 +260,9 @@ as `iac` and converges.
 A reinstalled host changes its SSH host key, and the cached facts belong to the
 old machine. Run the first deploy with `REBUILD=1`: `bootstrap-accounts` (and
 `deploy`, which depends on it) then accept the changed key (printing the
-fingerprint), drop `.cache/facts` and print the reminder
-to delete host-returned secrets (tokens, setup keys) from `vault.yml`. The vault is
-never touched, and `REBUILD` is not a replacement for `FORCE` (the single,
+fingerprint), drop `.cache/facts` and print the reminder to delete host-returned
+secrets (tokens, setup keys) from `vault.yml`. A standalone `make build
+REBUILD=1` accepts the changed key but leaves the vault alone. The vault is never
+touched, and `REBUILD` is not a replacement for `FORCE` (the single,
 fingerprint-verified override). The convention is documented in
 `ansible-scaffold/docs/rebuild.md`.
