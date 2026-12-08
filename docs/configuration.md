@@ -268,14 +268,18 @@ features. Listing them here is harmless.
 A variant with `role: router` merges the committed
 `inventory/group_vars/all/router_requirements.yml` into the package list before
 the source build writes the kconfig: Python, the Ansible transfer/TLS packages,
-firewall4/nftables, PPPoE, dnsmasq-full, wpad, LuCI and the kmods the router
-slices (SQM, honk, openNDS) need. The file is the single source of truth; do not
-repeat those entries per variant. A router variant may still remove a package
-explicitly, but removing a required one fails the conflict check.
+firewall4 (with the `nftables-json` userland), PPPoE, dnsmasq-full, wpad, LuCI
+and the kmods the router slices (SQM, honk, openNDS) need. The file is the single
+source of truth; do not repeat those entries per variant. A router variant may
+still remove a package explicitly, but removing a required one fails the
+conflict check.
 
 The merged entries are covered by the existing build checks: every requested
 package is asserted to survive `make defconfig` and to appear in the final
-`.manifest`. A non-router variant (`ap`, `generic`) does not inherit the list.
+`.manifest`. List concrete package names: the manifest records the installed
+provider, so a virtual name such as `nftables` (provided by `nftables-json`)
+cannot be verified. A non-router variant (`ap`, `generic`) does not inherit the
+list.
 
 The example's `main` variant is a router and only lists its own additions; the
 shared set lives in the requirements file. Keep this list identical to the
