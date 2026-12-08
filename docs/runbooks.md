@@ -80,6 +80,7 @@ See [architecture](architecture.md) for the full model.
 make build                            # build every variant (machines in parallel)
 make build HOST=builder-1             # only this machine
 make build HOST=builder-1,builder-2   # only these machines
+make build REBUILD=1                  # after the builder was reinstalled (new SSH host key)
 make deploy                           # bootstrap-accounts, then build (fresh host to image)
 ```
 
@@ -247,6 +248,7 @@ host keeps its old login policy. The provider console remains the recovery path.
 |---------|-------------|
 | `bootstrap-accounts`: "no working identity" | Configure the connection passwords in the machine's vault and/or the key paths in `group_vars/builders/main.yml`, or load a key into the SSH agent. If only `root` works, set the root password (or a root private key) |
 | `build`/`info` cannot connect as `iac` | Run `make bootstrap-accounts` once; the effective password is `vault_host_iac_password` (generated when empty), else set `ssh_keys.iac.privkey`/pubkey |
+| `build` reports a changed host key, or `info`/ad-hoc Ansible fails with "Using a SSH password instead of a key ... Host Key checking is enabled" | The machine was reinstalled/rebooted and its SSH host key changed. Verify the fingerprint, then run `make hostkeys REBUILD=1` (or `make bootstrap-accounts REBUILD=1`) and retry |
 | Need the auto-generated password | `make view` |
 | `build` fails: vault password file missing | Run any target that needs it, e.g. `make prep HOST=<machine>` |
 | `bootstrap-accounts` user tasks fail (sudo/become) | The probed identity needs sudo or root; the first run must reach the host as `root` or a sudo-capable `admin` |
