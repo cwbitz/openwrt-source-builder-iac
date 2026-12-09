@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.4](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.5.3...v0.5.4) (2026-12-09)
+
+
+### Bug Fixes
+
+* **vault:** read vaults through the Ansible vault API ([#69](https://github.com/cwbitz/openwrt-source-builder-iac/issues/69)) ([722e4ee](https://github.com/cwbitz/openwrt-source-builder-iac/commit/722e4ee323d2db3ceda4d386ee1c151413452432))
+
 ## [0.5.3](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.5.2...v0.5.3) (2026-12-08)
 
 
