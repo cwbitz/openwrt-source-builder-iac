@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.5](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.5.4...v0.5.5) (2026-12-09)
+
+
+### Bug Fixes
+
+* **scripts:** resolve the ansible interpreter from either ansible binary ([#72](https://github.com/cwbitz/openwrt-source-builder-iac/issues/72)) ([ca1cbe6](https://github.com/cwbitz/openwrt-source-builder-iac/commit/ca1cbe612e29e3b37d7f7638593de559ed448106))
+
 ## [0.5.4](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.5.3...v0.5.4) (2026-12-09)
 
 
