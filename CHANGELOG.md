@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.6.0](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.5.6...v0.6.0) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* **users:** adopt the shared users and sshd contract
+
+### Bug Fixes
+
+* **vault:** encrypt the vault scaffolded by make prep ([02dcf48](https://github.com/cwbitz/openwrt-source-builder-iac/commit/02dcf48a51bf82e775f0c37816d364a9b3f11042))
+
+
+### Code Refactoring
+
+* **users:** adopt the shared users and sshd contract ([888f265](https://github.com/cwbitz/openwrt-source-builder-iac/commit/888f265eb78f5902b908421a35904243b899b954))
+
 ## [0.5.6](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.5.5...v0.5.6) (2026-12-16)
 
 
