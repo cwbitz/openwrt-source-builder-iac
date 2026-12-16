@@ -58,7 +58,7 @@ Artifacts land in `artifacts/<artifact_id>/targets/<target>/<subtarget>/` plus
 |--------|--------------|
 | `make install` | Sole dependency entry point (toolchain, collections, sshpass, passlib, Keychain) |
 | `make prep [HOST=…] IP=…` | Scaffold `inventory/hosts.yml`, the group vars and `host_vars/<machine>/`; `HOST` is implied when the inventory holds one machine |
-| `make bootstrap-accounts` | Probe `iac → admin → root` and create/repair the `iac` automation account |
+| `make bootstrap-accounts` | Probe `iac → root` and create/repair the `iac` automation account |
 | `make build` | Build every variant (`HOST=<machine>` or `HOST=a,b` limits the machines, `TAGS=<tags>` the task slices); refreshes the machines' SSH host keys first (`REBUILD=1` after a host rebuild) |
 | `make info` | Query the pinned ref, target and profile list without building |
 | `make dry-run` | Validate inventory, knobs and build-host reachability without building (`HOST=<machine>`) |
@@ -75,7 +75,7 @@ playbooks/            build / info / bootstrap / validate_knobs / host_keys / cl
 roles/buildroot/      the source backend: preflight, tree+feeds, config, overlay,
                       container build, artifact fetch, metadata, info
 roles/helpers/        vault read/write/generate helpers
-roles/sshd/           opt-in key-only SSH hardening (off by default here)
+roles/sshd/           key-only SSH hardening (applied by make build/deploy, tag sshd)
 scripts/              control-node helpers (agent runner, audit, privacy, vault sort)
 ```
 

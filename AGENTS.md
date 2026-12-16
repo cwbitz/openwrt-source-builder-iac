@@ -6,9 +6,9 @@ host. One inventory host = one build machine; each machine builds one or more
 listed in its `host_vars/<machine>/main.yml` as `build_variants`.
 
 Entry playbooks: `playbooks/bootstrap.yml` (once, provisions the `iac` automation
-account), `playbooks/build.yml` (builds every variant, plus opt-in SSH hardening)
+account), `playbooks/build.yml` (builds every variant, plus SSH hardening)
 and `playbooks/info.yml` (read-only ref/target/profile query). The build logic
-lives in `roles/buildroot/`; the opt-in key-only SSH hardening lives in
+lives in `roles/buildroot/`; the key-only SSH hardening lives in
 `roles/sshd/`.
 
 ## Commands
@@ -23,9 +23,9 @@ lives in `roles/buildroot/`; the opt-in key-only SSH hardening lives in
   `builders.hosts` with `IP` as `ansible_host`; encrypt the vault (dir
   `0700`, file `0600`). `HOST` is implied when the inventory holds exactly one
   machine and required otherwise. Re-running does not overwrite existing files.
-- `make bootstrap-accounts` — once: probe `iac → admin → root` on every machine
+- `make bootstrap-accounts` — once: probe `iac → root` on every machine
   and create/repair the `iac` automation account (key-first, NOPASSWD sudo,
-  `docker` group) plus the human `admin` account when `create_admin_user` is
+  `docker` group) plus the human `admin` account when `users.admin.create` is
   set; host keys are refreshed first. `HOST=<machine>` (or `HOST=a,b`) narrows
   the selection.
 - `make deploy` — one-click: `bootstrap-accounts` then `build`; machines marked
@@ -166,15 +166,15 @@ configured identically in both, so a later run is a no-op:
 | `vault_host_iac_password` | — | leave empty in both; use a key |
 | human `admin` account | either project | same `vault_host_admin_password`; a mismatch fails loudly |
 | `/etc/docker/daemon.json` | either project | same `mirrors.docker_registry`; merged idempotently |
-| sshd hardening drop-in | either project | same filename + `sshd_permit_root_login`; a mismatch fails loudly |
+| sshd hardening drop-in | either project | same filename + `sshd.permit_root_login`; a mismatch fails loudly |
 | `~/.cache/openwrt-builder/source|dl|ccache` | this project | never removed by others |
 | `~/.cache/openwrt-builder/work|artifacts` | image-builder project | not touched |
 
 ### Both projects may set the same knobs to true
 
-`create_admin_user` and `sshd_hardening_enabled` are safe to enable in **both**
-projects, because each one converges on the same declared state and refuses to
-guess when it does not:
+`users.admin.create` and the `sshd` hardening policy are safe to configure in
+**both** projects, because each one converges on the same declared state and
+refuses to guess when it does not:
 
 - **`iac` account** — the second run probes as `iac` and skips account creation;
   key authorization and the sudoers file are written to the same paths with the
@@ -191,7 +191,8 @@ guess when it does not:
   other project.
 - **sshd hardening** — the role renders one shared drop-in
   (`00-sshd-hardening.conf`). If the existing managed file carries a different
-  `PermitRootLogin` policy, the run fails instead of overwriting it.
+  sshd policy (`PasswordAuthentication`, `KbdInteractiveAuthentication`,
+  `PermitRootLogin`), the run fails instead of overwriting it.
 - **`daemon.json`** — mirrors are merged into the existing file, so the same
   `mirrors.docker_registry` list on both sides is a no-op.
 

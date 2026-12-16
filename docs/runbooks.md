@@ -44,7 +44,7 @@ make prep HOST=builder-1 IP=203.0.113.50   # scaffolds group_vars + host_vars/<m
 make prep HOST=openwrt-src-prod-2 IP=203.0.113.51   # repeat for each machine
 make install
 make edit HOST=builder-1      # per-machine SSH identity vault
-make bootstrap-accounts       # once; probe iac -> admin -> root
+make bootstrap-accounts       # once; probe iac -> root
 # or, to bootstrap and then build everything in one shot:
 make deploy
 ```
@@ -64,12 +64,12 @@ until they are replaced.
 
 ### `bootstrap-accounts`
 
-`make bootstrap-accounts` probes `iac → admin → root` on **every** machine (or
+`make bootstrap-accounts` probes `iac → root` on **every** machine (or
 only the machines named in `HOST=<machine>`/`HOST=a,b`) and uses the first
 identity that works on each; when that is not `iac`, it (re)creates the `iac`
 automation account (key-first, NOPASSWD sudo, the `docker` group when present)
 and the optional human `admin` account. It self-heals a
-rotated/deleted credential. With no `ssh_keys.iac.pubkey`, an empty
+rotated/deleted credential. With no `users.iac.ssh.public_key`, an empty
 `vault_host_iac_password` is generated into the machine's vault under the same
 name. Passwords use a per-account random salt with `update_password: on_create`.
 See [architecture](architecture.md) for the full model.
@@ -227,11 +227,11 @@ rootfs after the module overlays. See [configuration](configuration.md#custom-ov
 
 ## 8. SSH hardening
 
-`make build` (and therefore `make deploy`) also applies `roles/sshd` at the end
-when `sshd_hardening_enabled: true` is set in `group_vars/builders/main.yml`. It
-closes password login, so it needs a key-only login that survives it — the
-`iac` account's key (`ssh_keys.iac.pubkey`) or root's key
-with `sshd_permit_root_login: prohibit-password`. Run it alone with:
+`make build` (and therefore `make deploy`) also applies `roles/sshd` at the end.
+It closes password login by default (`sshd.password_authentication: false`), so
+it needs a key-only login that survives it — the `iac` account's key
+(`users.iac.ssh.public_key`) or root's key with
+`sshd.permit_root_login: prohibit-password`. Run it alone with:
 
 ```bash
 make build TAGS=sshd
@@ -247,11 +247,11 @@ host keeps its old login policy. The provider console remains the recovery path.
 | Symptom | Cause / fix |
 |---------|-------------|
 | `bootstrap-accounts`: "no working identity" | Configure the connection passwords in the machine's vault and/or the key paths in `group_vars/builders/main.yml`, or load a key into the SSH agent. If only `root` works, set the root password (or a root private key) |
-| `build`/`info` cannot connect as `iac` | Run `make bootstrap-accounts` once; the effective password is `vault_host_iac_password` (generated when empty), else set `ssh_keys.iac.privkey`/pubkey |
+| `build`/`info` cannot connect as `iac` | Run `make bootstrap-accounts` once; the effective password is `vault_host_iac_password` (generated when empty), else set `users.iac.ssh.private_key`/`public_key` |
 | `build` reports a changed host key, or `info`/ad-hoc Ansible fails with "Using a SSH password instead of a key ... Host Key checking is enabled" | The machine was reinstalled/rebooted and its SSH host key changed. Verify the fingerprint, then run `make hostkeys REBUILD=1` (or `make bootstrap-accounts REBUILD=1`) and retry |
 | Need the auto-generated password | `make view` |
 | `build` fails: vault password file missing | Run any target that needs it, e.g. `make prep HOST=<machine>` |
-| `bootstrap-accounts` user tasks fail (sudo/become) | The probed identity needs sudo or root; the first run must reach the host as `root` or a sudo-capable `admin` |
+| `bootstrap-accounts` user tasks fail (sudo/become) | The probed identity needs sudo or root; on a fresh host the probe must reach it as `root` (an existing working `iac` is reused) |
 | "needs source.ref, source.target … and source.profile" | Replace the example placeholders; `make prep` copies them verbatim |
 | "cannot fetch '<ref>'" | Check the tag/branch/commit and network access; for a slow `git.openwrt.org`, set `source.repo_url` to a mirror |
 | preflight: "only N GB free" | Free space on the volume holding `~/.cache/openwrt-builder`, or lower `source_min_free_gb` if you know the host has room elsewhere |
@@ -279,7 +279,7 @@ host keeps its old login policy. The provider console remains the recovery path.
 | Out of disk during a build | `dl/`, `ccache/` and the tree grow together; `make prune PURGE=1` resets, then the next build is full |
 | `apk add kmod-*` fails: `unable to select packages: kernel-…: breaks: kmod-…[kernel=…]` | The image's kernel ABI hash is not the release build's, so the official kmods do not belong to this kernel. Add the module to the variant's `packages` and rebuild, or point apk at this build's own `bin/targets/.../packages`. See `docs/build-pipeline.md` ("Kernel and module ABI") |
 | Artifacts not in the control node's `artifacts/` | The fetch failed; inspect the fetch task. The builder keeps its `bin/` until the next build, so a re-run or a manual `scp` can recover it |
-| `--tags sshd` fails at "Prove a key-only login" | The chosen identity has no authorized key yet: set `ssh_keys.iac.pubkey` (or root's) and run `make bootstrap-accounts`, or unset `sshd_hardening_enabled` |
+| `--tags sshd` fails at "Prove a key-only login" | The chosen identity has no authorized key yet: set `users.iac.ssh.public_key` (or root's) and run `make bootstrap-accounts`, or set `sshd.password_authentication: true` to keep password login |
 | Cannot reach a builder over SSH | Fix its `ansible_host` in `hosts.yml`; the connection identity comes from the committed `group_vars/all/main.yml` |
 
 ## Manual verification on a disposable host
@@ -332,7 +332,7 @@ reason to skip.
       no WAN/root password.
 - [ ] Each machine vault is `0600` and encrypted; `make view` reads it
       and `-vvv` shows no value.
-- [ ] With `sshd_hardening_enabled`: password login refused, keyed login works, and
+- [ ] With `sshd.password_authentication: false`: password login refused, keyed login works, and
       a missing authorized key blocks the role before it writes the config.
 - [ ] `make lint` and `make test` are green.
 - [ ] `AGENTS.md`, `docs/` and this runbook match observed behaviour; a
