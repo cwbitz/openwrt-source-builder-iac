@@ -41,7 +41,6 @@ EXTRA = {"is_test_host", "mirrors", "build_variants"}
 KEY_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*):\s*(.*)$")
 INDENTED_KEY_RE = re.compile(r"^\s+(?:-\s+)?([A-Za-z_][A-Za-z0-9_]*):\s*(.*)$")
 VARIANT_REF_RE = re.compile(r"build_variant\s*\|\s*default\(\{\}\)\)?\.([A-Za-z0-9_]+)")
-VARIANT_NAME_RE = re.compile(r"^\s*-\s+name:\s*([^\s#]+)\s*(?:#.*)?$")
 
 
 def read(path: str) -> str:
