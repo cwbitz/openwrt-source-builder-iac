@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.6](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.5.5...v0.5.6) (2026-12-16)
+
+
+### Bug Fixes
+
+* **ci:** treat pre-1.0 minor bumps as potentially breaking ([305d942](https://github.com/cwbitz/openwrt-source-builder-iac/commit/305d942017ea82995ad6f7f6f04ed61f3ff149dc))
+
 ## [0.5.5](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.5.4...v0.5.5) (2026-12-09)
 
 
