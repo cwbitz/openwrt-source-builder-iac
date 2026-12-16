@@ -24,8 +24,6 @@
   ansible.builtin.set_fact:
     source_repo_url: "{{ source.repo_url | default('https://git.openwrt.org/openwrt/openwrt.git') }}"
     source_update: "{{ source.update | default(false) | bool }}"
-    source_clean: "{{ source.clean | default(false) | bool }}"
-    source_ccache: "{{ source.ccache | default(true) | bool }}"
     source_kernel: "{{ source.kernel | default([]) }}"
     source_feed_lines: "{{ source.feeds | default([]) }}"
     source_feed_config_lines: >-
