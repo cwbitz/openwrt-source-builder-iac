@@ -12,8 +12,8 @@ own `host_vars`.
 | Location | Purpose |
 |----------|---------|
 | `inventory/hosts.yml` | the `builders` group: one host per machine, each with its `ansible_host` |
-| `inventory/group_vars/all/main.yml` | committed project-owned baseline: `ssh_identities` + the connection-plugin interface and the per-machine vault path |
-| `inventory/group_vars/builders/main.yml` | machine-wide operator overrides, local-only (e.g. `create_admin_user`, `mirrors.docker_registry`) |
+| `inventory/group_vars/all/main.yml` | committed project-owned baseline: the connection-plugin defaults, vault-password mappings and the per-machine vault path |
+| `inventory/group_vars/builders/main.yml` | machine-wide operator overrides, local-only (e.g. `users`, `sshd`, `mirrors.docker_registry`) |
 | `inventory/host_vars/<machine>/main.yml` | that machine's `build_variants` list, `is_test_host` and `source_min_free_gb` |
 | `inventory/host_vars/<machine>/vault.yml` | that machine's connection secrets |
 | `inventory/knob_schema.yml` | committed validation expression per top-level operator knob |
@@ -465,21 +465,22 @@ tree itself configures. To mirror those, point `source.repo_url` at a mirror of
 
 ## Host security (SSH hardening)
 
-`roles/sshd` optionally closes password login on the build machine and disables
-root SSH, applied as a drop-in under `/etc/ssh/sshd_config.d/` — the running
-`sshd_config` is never edited. It is OFF by default and runs at the end of
-`make build` / `make deploy` (tag `sshd`).
+`roles/sshd` manages password login and root SSH through a drop-in under
+`/etc/ssh/sshd_config.d/` — the running `sshd_config` is never edited. It runs
+at the end of `make build` / `make deploy` (tag `sshd`).
 
 | Knob | Default | Effect |
 |------|---------|--------|
-| `sshd_hardening_enabled` | `false` | Apply the hardening drop-in |
-| `sshd_permit_root_login` | `"no"` | `no` disables root SSH; `prohibit-password` keeps root reachable by key |
+| `sshd.permit_root_login` | `"no"` | `no` disables root SSH; `prohibit-password` keeps root reachable by key |
+| `sshd.password_authentication` | `false` | `true` keeps SSH password logins open |
+| `sshd.kbd_interactive_authentication` | `false` | `true` keeps keyboard-interactive logins open |
 
-It only proceeds when a key-only login survives it: the `iac` account's
-public key (`ssh_keys.iac.pubkey`) or, for a root-administered
-host, root's key with `sshd_permit_root_login: prohibit-password`. The role
-verifies the effective configuration (`sshd -T`), proves a key-only login from
-the control node and rolls the drop-in back if either check fails.
+When password login is closed, a key-only login must survive it: the `iac`
+account's public key (`users.iac.ssh.public_key`) or, for a root-administered
+host, root's key (`users.root.ssh.public_key`) with
+`sshd.permit_root_login: prohibit-password`. The role verifies the effective
+configuration (`sshd -T`), proves a key-only login from the control node and
+rolls the drop-in back if either check fails.
 
 ## Firmware secrets
 

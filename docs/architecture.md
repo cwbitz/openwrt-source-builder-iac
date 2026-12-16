@@ -11,7 +11,7 @@ isolation work.
 | Control node | **Ansible** (+ Make) | resolves modules/packages, prepares the source tree and feeds, renders `.config` and the overlay, orchestrates the build container, fetches artifacts |
 | Build host | **Docker** | runs the project's pinned build image per variant |
 | Build image | `roles/buildroot/files/Dockerfile` | the entire OpenWrt buildroot toolchain (compilers, `pahole`, `ccache`, ...) on Debian 13 slim |
-| Build-host security | **Ansible** (role `sshd`) | opt-in key-only SSH hardening (password login closed, root SSH off) |
+| Build-host security | **Ansible** (role `sshd`) | key-only SSH hardening (password login closed, root SSH off) |
 | Operator config | `host_vars/<machine>/main.yml` + `group_vars/builders/main.yml` | per-machine build variants; machine-wide operator overrides |
 
 - **Control node** — where `make` runs. Needs `python`/`ansible-core` (pinned in
@@ -38,10 +38,10 @@ each.
   (per-variant build config) and, next to it, `vault.yml` (per-machine connection
   secrets).
 - `inventory/group_vars/all/main.yml` — the committed project-owned baseline for
-  every machine: the SSH identity map (`ssh_identities`), the connection-plugin
-  interface derived from it, and the per-machine connection vault path.
+  every machine: the connection-plugin defaults, the vault-password mappings and
+  the per-machine connection vault path.
 - `inventory/group_vars/builders/` — machine-wide operator overrides, local-only
-  (e.g. `create_admin_user`, `mirrors.docker_registry`).
+  (e.g. `users`, `sshd`, `mirrors.docker_registry`).
 
 Committed: `group_vars/all/main.yml`, `host_vars/example/` and the
 `group_vars/builders/*.example` templates; the real `group_vars/builders/main.yml`
@@ -92,15 +92,15 @@ use that field for escalation — it injects `bootstrap_conn.become`, computed a
 “identity != root”.
 
 Normal runs (`build`/`info`) connect as the `iac` automation account; only
-`make bootstrap-accounts` probes. The identity map `ssh_identities` in
-`group_vars/all/main.yml` resolves the Ansible connection vars from the shared
-vault (`vault_host_<id>_password`) and the non-secret group knobs
-(`admin_username`, `ssh_keys.<id>.{privkey,pubkey}` in
-`group_vars/builders/main.yml`) for every machine.
+`make bootstrap-accounts` probes. The `users` identity contract in
+`group_vars/builders/main.yml` supplies the per-account settings and SSH key
+paths, while `group_vars/all/main.yml` resolves the connection vars
+(`ansible_user`, `ansible_password`, `ansible_ssh_private_key_file`,
+`ansible_become`) from the shared vault and those knobs for every machine.
 
 `make bootstrap-accounts` (once per machine):
 
-1. **Probes** `iac → admin → root` over SSH on every machine (or only the
+1. **Probes** `iac → root` over SSH on every machine (or only the
    machines selected by `HOST=…`) and uses the first identity that
    works on each. The probe runs on the selected builder hosts with
    `connection: local`, so the limit applies to the probe itself.
@@ -109,11 +109,11 @@ vault (`vault_host_<id>_password`) and the non-secret group knobs
    the probed identity; when it already is `iac`, it only applies the optional
    pubkey/sudo state. This self-heals a deleted/rotated credential.
 3. **Sets credentials**: a supplied public key
-   (`ssh_keys.<id>.pubkey`, a control-node path) switches the account
-   to key auth; otherwise an empty `vault_host_iac_password` is generated into
-   the machine's vault under the same name (existing non-empty values are never
-   rotated). It optionally provisions the human `admin` account when
-   `create_admin_user` is set.
+   (`users.<id>.ssh.public_key`, a control-node path) authorizes key auth;
+   otherwise an empty `vault_host_iac_password` is generated into the machine's
+   vault under the same name (existing non-empty values are never rotated). It
+   optionally provisions the human `admin` account when
+   `users.admin.create` is set.
 4. **Grants sudo**: NOPASSWD for the automation account, password sudo for the
    human admin. Password hashes use a per-account random salt with
    `update_password: on_create`, so re-runs are idempotent.
