@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.2](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.6.1...v0.6.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* **build:** handle changed host keys reliably during refresh and probe ([#83](https://github.com/cwbitz/openwrt-source-builder-iac/issues/83)) ([83a5c87](https://github.com/cwbitz/openwrt-source-builder-iac/commit/83a5c87199ade285e0b6fcb1da1d8819fee60e14))
+
 ## [0.6.1](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.6.0...v0.6.1) (2026-12-21)
 
 
