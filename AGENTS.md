@@ -33,7 +33,7 @@ lives in `roles/buildroot/`; the key-only SSH hardening lives in
 - `make build` / `make info` — build every variant (machines in parallel) / query
   the pinned ref and profile list; limit the reachable machines with
   `HOST=<machine>` (or `HOST=a,b`) and select task slices with `TAGS=<tags>`.
-  `build` refreshes the host keys first; pass `REBUILD=1` after a host rebuild.
+  `build` refreshes the host keys first; pass `FORCE=1` after a host rebuild.
 - `make prune [PURGE=1]` — prune this project's caches on the builder
   (`work/` + `ccache/`; `PURGE=1` also drops `source/`, `dl/`, `image/`); limit
   the machines with `HOST=<machine>`.
@@ -259,11 +259,10 @@ as `iac` and converges.
 ## Rebuilt hosts
 
 A reinstalled host changes its SSH host key, and the cached facts belong to the
-old machine. Run the first deploy with `REBUILD=1`: `bootstrap-accounts` (and
+old machine. Run the first deploy with `FORCE=1`: `bootstrap-accounts` (and
 `deploy`, which depends on it) then accept the changed key (printing the
 fingerprint), drop `.cache/facts` and print the reminder to delete host-returned
 secrets (tokens, setup keys) from `vault.yml`. A standalone `make build
-REBUILD=1` accepts the changed key but leaves the vault alone. The vault is never
-touched, and `REBUILD` is not a replacement for `FORCE` (the single,
-fingerprint-verified override). The convention is documented in
-`ansible-scaffold/docs/rebuild.md`.
+FORCE=1` accepts the changed key but leaves the vault alone. The vault is never
+touched, and `FORCE=1` is the single, fingerprint-verified override. The
+convention is documented in `ansible-scaffold/docs/rebuild.md`.
