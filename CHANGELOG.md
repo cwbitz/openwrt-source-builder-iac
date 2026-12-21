@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.3](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.7.2...v0.7.3) (2026-12-21)
+
+
+### Bug Fixes
+
+* **info:** list profiles from subtarget image definitions ([#5](https://github.com/cwbitz/openwrt-source-builder-iac/issues/5)) ([c36d6f5](https://github.com/cwbitz/openwrt-source-builder-iac/commit/c36d6f508ce5e0fb60e1f1132affbc503bf64031))
+
 ## [0.7.2](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.7.1...v0.7.2) (2026-12-21)
 
 
