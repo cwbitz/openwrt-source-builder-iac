@@ -316,13 +316,13 @@
         that:
           - (vault_host_admin_password | default('', true) | length) > 0
         fail_msg: |-
-          {{ inventory_hostname }}: users.admin.account is true and the
+          {{ inventory_hostname }}: users.admin.create is true and the
           '{{ bootstrap_admin.user }}' account already exists, but this project's
           vault carries no vault_host_admin_password. Generating one here would
           rotate the password away from the project that owns the account.
           Copy the same value into both vaults (make view in the owning
           project, then make edit here), or set
-          users.admin.account: false in this project.
+          users.admin.create: false in this project.
       when:
         - bootstrap_admin_defined | bool
         - bootstrap_admin.user != 'root'
@@ -415,7 +415,7 @@
           rewriting it here would lock that owner out.
           Fix: put the machine's current password (or the same value the owning
           project uses) into this project's vault and re-run, or set
-          users.admin.account: false in this project.
+          users.admin.create: false in this project.
       when:
         - bootstrap_admin_defined | bool
         - bootstrap_admin.user != 'root'
