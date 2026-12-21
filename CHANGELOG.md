@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.2](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.7.1...v0.7.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* **build:** keep the source tree's dl mountpoint owned by the build user ([#3](https://github.com/cwbitz/openwrt-source-builder-iac/issues/3)) ([7b6bb2f](https://github.com/cwbitz/openwrt-source-builder-iac/commit/7b6bb2f6d8c620c4c0f98f6170b906b694454481))
+
 ## [0.7.1](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.7.0...v0.7.1) (2026-12-21)
 
 
