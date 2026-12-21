@@ -31,6 +31,7 @@ build_image_digest: >-
 build_apt_mirror: "{{ ((mirrors | default({}, true)).apt | default('', true)) | trim }}"
 
 build_id: "{{ inventory_hostname }}-{{ (build_variant | default({})).name | default('') }}"
+build_container_hostname: "openwrt-builder"
 builder_workdir: "{{ build_dir }}/work/{{ build_id }}"
 variant_role: "{{ (build_variant | default({})).role | default('generic') }}"
 router_requirements_file: "{{ project_root }}/inventory/group_vars/all/router_requirements.yml"
