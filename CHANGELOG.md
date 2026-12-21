@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.4](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.7.3...v0.7.4) (2026-12-21)
+
+
+### Bug Fixes
+
+* **build:** give the build container a stable hostname ([#8](https://github.com/cwbitz/openwrt-source-builder-iac/issues/8)) ([d56301c](https://github.com/cwbitz/openwrt-source-builder-iac/commit/d56301cc7b0e73786fbc1406cb59dca69d1be68e))
+
 ## [0.7.3](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.7.2...v0.7.3) (2026-12-21)
 
 
