@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.7.0...v0.7.1) (2026-12-21)
+
+
+### Miscellaneous Chores
+
+* release 0.7.1 ([81d127d](https://github.com/cwbitz/openwrt-source-builder-iac/commit/81d127d3547e9a78517ada216d6200cebd51df84))
+
 ## [0.7.0](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.6.2...v0.7.0) (2026-12-21)
 
 
