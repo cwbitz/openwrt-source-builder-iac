@@ -19,8 +19,32 @@
   ansible.builtin.shell:
     cmd: |
       set -euo pipefail
-      grep -rho '^define Profile/[^ ]*' "{{ source_dir }}/target/linux/{{ source.target }}/" \
-        | sed 's|^define Profile/||' | sort -u
+      target_root="{{ source_dir }}/target/linux/{{ source.target.split('/')[0] }}"
+      subtarget="{{ source.target.split('/')[1:] | join('/') }}"
+      files=()
+      have_files=0
+      for f in "$target_root/image/$subtarget.mk" "$target_root/image/Makefile"; do
+        if [ -f "$f" ]; then
+          files+=("$f")
+          have_files=1
+        fi
+      done
+      profiles=""
+      if [ "$have_files" -eq 1 ]; then
+        profiles="$({
+          grep -hoE '^define Profile/[^/ ]+' "${files[@]}" || true
+          grep -hoE '^TARGET_DEVICES[[:space:]]*\+=[[:space:]]*.*' "${files[@]}" || true
+        } | sed -E 's|^define Profile/||; s|^TARGET_DEVICES[[:space:]]*\+=[[:space:]]*||' \
+          | tr ' ' '\n' | sed '/^$/d' | sort -u)"
+      fi
+      if [ -z "$profiles" ]; then
+        profiles="$({
+          grep -rhoE '^define Profile/[^/ ]+' "$target_root" 2>/dev/null || true
+          grep -rhoE '^TARGET_DEVICES[[:space:]]*\+=[[:space:]]*.*' "$target_root" 2>/dev/null || true
+        } | sed -E 's|^define Profile/||; s|^TARGET_DEVICES[[:space:]]*\+=[[:space:]]*||' \
+          | tr ' ' '\n' | sed '/^$/d' | sort -u)"
+      fi
+      printf '%s\n' "$profiles"
     executable: /bin/bash
   register: source_profiles
   changed_when: false

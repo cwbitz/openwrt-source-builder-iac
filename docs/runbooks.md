@@ -166,8 +166,8 @@ make info HOST=builder-1   # single machine
 
 `make info` reports the pinned repo/ref, target, profile, build image and kernel
 options without building. It lists the target's profiles from the **cached**
-source tree, so on a fresh machine run `make build` once (or inspect
-`target/linux/<target>/<subtarget>/profiles` in a checkout) before choosing
+source tree, so on a fresh machine run `make build` once (or inspect the target
+image definitions under `target/linux/<target>/` in a checkout) before choosing
 `source.profile`; when no tree is cached it says so explicitly. The dependency
 helper chatter is suppressed and the result is printed per variant.
 
