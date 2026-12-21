@@ -110,7 +110,7 @@ paths, while `group_vars/all/main.yml` resolves the connection vars
    pubkey/sudo state. This self-heals a deleted/rotated credential.
 3. **Sets credentials**: a supplied public key
    (`users.<id>.ssh.public_key`, a control-node path) authorizes key auth;
-   otherwise an empty `vault_host_iac_password` is generated into the machine's
+   otherwise an empty `vault_user_iac_pam_password` is generated into the machine's
    vault under the same name (existing non-empty values are never rotated). It
    optionally provisions the human `admin` account when
    `users.admin.create` is set.

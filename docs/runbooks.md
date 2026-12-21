@@ -70,7 +70,7 @@ identity that works on each; when that is not `iac`, it (re)creates the `iac`
 automation account (key-first, NOPASSWD sudo, the `docker` group when present)
 and the optional human `admin` account. It self-heals a
 rotated/deleted credential. With no `users.iac.ssh.public_key`, an empty
-`vault_host_iac_password` is generated into the machine's vault under the same
+`vault_user_iac_pam_password` is generated into the machine's vault under the same
 name. Passwords use a per-account random salt with `update_password: on_create`.
 See [architecture](architecture.md) for the full model.
 
@@ -248,7 +248,7 @@ host keeps its old login policy. The provider console remains the recovery path.
 | Symptom | Cause / fix |
 |---------|-------------|
 | `bootstrap-accounts`: "no working identity" | Configure the connection passwords in the machine's vault and/or the key paths in `group_vars/builders/main.yml`, or load a key into the SSH agent. If only `root` works, set the root password (or a root private key) |
-| `build`/`info` cannot connect as `iac` | Run `make bootstrap-accounts` once; the effective password is `vault_host_iac_password` (generated when empty), else set `users.iac.ssh.private_key`/`public_key` |
+| `build`/`info` cannot connect as `iac` | Run `make bootstrap-accounts` once; the effective password is `vault_user_iac_pam_password` (generated when empty), else set `users.iac.ssh.private_key`/`public_key` |
 | `build` reports a changed host key, or `info`/ad-hoc Ansible fails with "Using a SSH password instead of a key ... Host Key checking is enabled" | The machine was reinstalled/rebooted and its SSH host key changed. Verify the fingerprint, then run `make hostkeys FORCE=1` (or `make bootstrap-accounts FORCE=1`) and retry |
 | Need the auto-generated password | `make view` |
 | `build` fails: vault password file missing | Run any target that needs it, e.g. `make prep HOST=<machine>` |
