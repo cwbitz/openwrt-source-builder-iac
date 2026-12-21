@@ -48,7 +48,7 @@ is optional and falls back to the role default.
 | `name` | Variant name; forms the build id `<machine>-<variant>` |
 | `role` | `router`, `ap` or `generic` (default `generic`); `router` merges `inventory/group_vars/all/router_requirements.yml` |
 | `source` | **[REQUIRED]** the source build block (see below) |
-| `source.profile` | **[REQUIRED]** device profile from `target/linux/<target>/<subtarget>/profiles` (`make info` lists them) |
+| `source.profile` | **[REQUIRED]** device profile from the target image definitions under `target/linux/<target>/` (`make info` lists them) |
 | `packages` | Exact package list; a `-pkg` entry removes the package from the image (see [Packages](#packages)) |
 | `custom_overlay` | Control-node directory copied over the image rootfs after modules (see [Custom overlay](#custom-overlay)) |
 | `network` | LAN first-boot configuration (see [Network](#network)) |
