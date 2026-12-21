@@ -190,15 +190,17 @@ refuses to guess when it does not:
   actionable message instead of silently rotating the password away from the
   other project.
 - **sshd hardening** — the role renders one shared drop-in
-  (`00-sshd-hardening.conf`). If the existing managed file carries a different
-  sshd policy (`PasswordAuthentication`, `KbdInteractiveAuthentication`,
-  `PermitRootLogin`), the run fails instead of overwriting it.
+  (`00-sshd-hardening.conf`), validates it with `sshd -t`, asserts the effective
+  `sshd -T` configuration (`PasswordAuthentication`,
+  `KbdInteractiveAuthentication`, `PermitRootLogin`) and proves a key-only login,
+  rolling the drop-in back on failure.
 - **`daemon.json`** — mirrors are merged into the existing file, so the same
   `mirrors.docker_registry` list on both sides is a no-op.
 
-The checks are deliberately *compare-then-refuse*, not *exists-then-skip*: a pure
-"already there, do nothing" probe would make the first writer permanent and stop
-repairing drift (a half-provisioned account, a stale drop-in).
+The admin-password check is deliberately *compare-then-refuse*, not
+*exists-then-skip*: a pure "already there, do nothing" probe would make the
+first writer permanent and stop repairing drift (a half-provisioned account, a
+stale drop-in).
 
 Idempotency is necessary but not sufficient: after a fresh VM the **first**
 bootstrap must come from a project that holds `admin`/`root` credentials. Once

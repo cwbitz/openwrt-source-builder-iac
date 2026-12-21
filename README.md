@@ -85,8 +85,8 @@ Both projects may manage the same build host. The system layer (the `iac`
 account and its sudoers file, the human `admin` account, SSH keys, sshd hardening
 and Docker `daemon.json`) converges on identical desired state, so the same knobs
 may be enabled in both: the second run re-derives the same values and reports no
-change, and a diverging value (a different admin password or sshd policy) fails
-loudly instead of silently overwriting the other project. This project only ever
+change. A diverging admin password fails loudly instead of rotating the other
+project's password; keep the sshd policy knobs identical on both projects. This project only ever
 writes below `~/.cache/openwrt-builder` (its own `source/`, `dl/`, `ccache/`,
 `work/`) plus the control node's `artifacts/`.
 
