@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.7.0](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.6.2...v0.7.0) (2026-12-21)
+
+
+### ⚠ BREAKING CHANGES
+
+* **build:** use FORCE as the single host-rebuild override ([#84](https://github.com/cwbitz/openwrt-source-builder-iac/issues/84))
+
+### Bug Fixes
+
+* **bootstrap:** reference users.admin.create in refusal messages ([#87](https://github.com/cwbitz/openwrt-source-builder-iac/issues/87)) ([6c2c98b](https://github.com/cwbitz/openwrt-source-builder-iac/commit/6c2c98bd585719a9c8313641f1c20e5bc3acc357))
+* **sshd:** verify effective hardening reliably on shared hosts ([#85](https://github.com/cwbitz/openwrt-source-builder-iac/issues/85)) ([b80e8e5](https://github.com/cwbitz/openwrt-source-builder-iac/commit/b80e8e53d6ce7cd76e2151addd5a0359248ab551))
+
+
+### Code Refactoring
+
+* **build:** use FORCE as the single host-rebuild override ([#84](https://github.com/cwbitz/openwrt-source-builder-iac/issues/84)) ([553dd70](https://github.com/cwbitz/openwrt-source-builder-iac/commit/553dd7038f689b6ded65dc54763dfb3dbef80383))
+
 ## [0.6.2](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.6.1...v0.6.2) (2026-12-21)
 
 
