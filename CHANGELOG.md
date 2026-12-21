@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.6.0...v0.6.1) (2026-12-21)
+
+
+### Features
+
+* **vault:** add make rotate for generated secrets ([#81](https://github.com/cwbitz/openwrt-source-builder-iac/issues/81)) ([51c74b1](https://github.com/cwbitz/openwrt-source-builder-iac/commit/51c74b14fe197f48d04eff4dc49e92ad68d779a3))
+
 ## [0.6.0](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.5.6...v0.6.0) (2026-12-16)
 
 
