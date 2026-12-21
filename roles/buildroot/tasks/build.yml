@@ -22,6 +22,7 @@
 - name: Build the firmware image in the pinned build container
   community.docker.docker_container:
     name: "{{ source_container_name }}"
+    hostname: "{{ build_container_hostname }}"
     image: "{{ build_image }}"
     user: "{{ ansible_user_uid }}:{{ ansible_user_gid }}"
     working_dir: /build
