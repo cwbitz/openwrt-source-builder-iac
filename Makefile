@@ -96,7 +96,7 @@ ANSIBLE_PYTHON ?= $(shell \
         agent-check lint test validate-knobs
 
 HELP_TARGETS := install prep edit view rotate \
-                bootstrap-accounts deploy \
+                deploy \
                 info prune \
                 dry-run print \
                 help
