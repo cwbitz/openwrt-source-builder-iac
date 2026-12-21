@@ -163,8 +163,8 @@ configured identically in both, so a later run is a no-op:
 |---|---|---|
 | `iac` account (uid/gid 6000, NOPASSWD sudo, docker group) | first bootstrap | same desired state |
 | `/etc/sudoers.d/90-openwrt-builder-iac` | first bootstrap | **keep this exact name** |
-| `vault_host_iac_password` | — | leave empty in both; use a key |
-| human `admin` account | either project | same `vault_host_admin_password`; a mismatch fails loudly |
+| `vault_user_iac_pam_password` | — | leave empty in both; use a key |
+| human `admin` account | either project | same `vault_user_admin_pam_password`; a mismatch fails loudly |
 | `/etc/docker/daemon.json` | either project | same `mirrors.docker_registry`; merged idempotently |
 | sshd hardening drop-in | either project | same filename + `sshd.permit_root_login`; a mismatch fails loudly |
 | `~/.cache/openwrt-builder/source|dl|ccache` | this project | never removed by others |

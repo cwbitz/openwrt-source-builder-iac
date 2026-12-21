@@ -1,4 +1,17 @@
 ---
+- name: Inspect the source tree's dl mountpoint
+  ansible.builtin.stat:
+    path: "{{ source_dir }}/dl"
+  register: source_dl_mountpoint
+
+- name: Remove a dl mountpoint not owned by the build user
+  ansible.builtin.file:
+    path: "{{ source_dir }}/dl"
+    state: absent
+  when:
+    - source_dl_mountpoint.stat.exists
+    - source_dl_mountpoint.stat.uid != ansible_user_uid
+
 - name: Ensure the shared cache directories exist
   ansible.builtin.file:
     path: "{{ item }}"
@@ -6,6 +19,7 @@
     mode: "0755"
   loop:
     - "{{ source_dir }}"
+    - "{{ source_dir }}/dl"
     - "{{ source_dl_dir }}"
     - "{{ source_ccache_dir }}"
     - "{{ source_image_dir }}"
