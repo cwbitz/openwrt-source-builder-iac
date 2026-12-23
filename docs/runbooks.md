@@ -55,12 +55,12 @@ Configuration is split by scope (machine-wide vs per-machine); see
 gitignored; the committed `group_vars/all/main.yml` baseline and `*.example`
 templates are tracked.
 
-Machines marked `is_test_host: true` are skipped by `make deploy`/`dry-run`
-unless named explicitly with `HOST=<machine>`.
+Machines marked `is_test_host: true` are skipped by `make deploy`, `make build`
+and `make dry-run` unless named explicitly with `HOST=<machine>`.
 
-`make prep` copies the example verbatim, including the `<release-tag-or-commit>`,
-`<target>/<subtarget>` and `<profile>` placeholders; validation refuses to build
-until they are replaced.
+`make prep` renders a comment/blank-line-free copy of the example preserving the
+`<release-tag-or-commit>`, `<target>/<subtarget>` and `<profile>` placeholders;
+validation refuses to build until they are replaced.
 
 ### `bootstrap-accounts`
 
@@ -68,11 +68,14 @@ until they are replaced.
 only the machines named in `HOST=<machine>`/`HOST=a,b`) and uses the first
 identity that works on each; when that is not `iac`, it (re)creates the `iac`
 automation account (key-first, NOPASSWD sudo, the `docker` group when present)
-and the optional human `admin` account. It self-heals a
-rotated/deleted credential. With no `users.iac.ssh.public_key`, an empty
-`vault_user_iac_pam_password` is generated into the machine's vault under the same
-name. Passwords use a per-account random salt with `update_password: on_create`.
-See [architecture](architecture.md) for the full model.
+and the optional human `admin` account. It self-heals a rotated/deleted
+credential. `roles/users` requires both `users.iac.ssh.public_key` and
+`users.iac.ssh.private_key` paths plus non-empty
+`vault_user_iac_pam_password` and `vault_user_root_pam_password`; ordinary
+account creation uses a per-account random salt with `update_password:
+on_create`, while the bootstrap admin task preserves an existing hash's
+salt/rounds and refuses a divergent vault value. See
+[architecture](architecture.md) for the full model.
 
 ## 3. Build
 
@@ -136,17 +139,20 @@ not match the image. Package the modules you need at build time.
 
 The source tree is keyed by `(target, ref, kernel options)`; changing a kernel
 option is a deliberate cache miss. `dl/` and `ccache/` are shared across variants
-and refs. These paths belong to this project alone: on a machine shared with
-`openwrt-image-builder-iac`, its `work/` and `artifacts/` live under a different
-project root and are never touched.
+and refs. `~/.cache/openwrt-builder/work/` is also used by
+`openwrt-image-builder-iac`, so `make prune` removes that shared per-build
+scratch (the image-builder recreates its work directory on the next build); the
+image-builder's control-node `artifacts/` are separate and untouched.
 
 ### Rollback / cleanup
 
-The build writes only to the builder's `~/.cache/openwrt-builder` (work and
-`bin/` scratch removed around each build) and the control node's `artifacts/`.
-`artifacts/` contents are gitignored and can be removed freely; remove the
-control-node caches (`.cache`, `collections`, `.ansible`) yourself. Nothing else
-on either host is modified.
+The build phase writes only to the builder's `~/.cache/openwrt-builder` (work
+and `bin/` scratch removed around each build) and the control node's
+`artifacts/`. `make build` also applies `roles/users` and `roles/sshd` with
+become, managing accounts, authorized keys, `/etc/sudoers.d/90-users` and
+`/etc/ssh/sshd_config.d/00-sshd-hardening.conf`. `artifacts/` contents are
+gitignored and can be removed freely; remove the control-node caches (`.cache`,
+`collections`, `.ansible`) yourself.
 
 An interrupted (`Ctrl-C`) build is cleaned up automatically: the run's container
 is force-removed with its anonymous volume and the builder-side scratch is
@@ -165,11 +171,13 @@ make info HOST=builder-1   # single machine
 ```
 
 `make info` reports the pinned repo/ref, target, profile, build image and kernel
-options without building. It lists the target's profiles from the **cached**
-source tree, so on a fresh machine run `make build` once (or inspect the target
-image definitions under `target/linux/<target>/` in a checkout) before choosing
-`source.profile`; when no tree is cached it says so explicitly. The dependency
-helper chatter is suppressed and the result is printed per variant.
+options without building. It validates the knob set first (so `source.profile`
+must already be set) and lists the target's profiles from the **cached** source
+tree, which is only cloned by a build. On a fresh machine inspect the target
+image definitions under `target/linux/<target>/` in a checkout of the pinned ref
+before choosing `source.profile`; without a cached tree `make info` reports that
+no profile list is locally available. The dependency helper chatter is
+suppressed and the result is printed per variant.
 
 ## 5. Reproducibility
 
@@ -202,6 +210,10 @@ helper chatter is suppressed and the result is printed per variant.
   wrote in the meantime is never lost (the edited text is kept for a merge).
 - Values are Jinja-templated and shell-quoted automatically, so special
   characters are safe.
+- Rotate project-generated vault secrets with `make rotate HOST=<machine>` (or
+  name specific keys as arguments/`SECRET=<key>`): the vault is backed up under
+  `backup/vaults/<machine>/`, the selected generated values are replaced, then
+  `bootstrap-accounts` runs. Exactly one machine is required.
 - **The built image carries the secrets it was built with** — treat artifacts as
   sensitive.
 

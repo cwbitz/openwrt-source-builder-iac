@@ -60,11 +60,12 @@ Artifacts land in `artifacts/<artifact_id>/targets/<target>/<subtarget>/` plus
 | `make prep [HOST=…] IP=…` | Scaffold `inventory/hosts.yml`, the group vars and `host_vars/<machine>/`; `HOST` is implied when the inventory holds one machine |
 | `make bootstrap-accounts` | Probe `iac → root` and create/repair the `iac` automation account |
 | `make build` | Build every variant (`HOST=<machine>` or `HOST=a,b` limits the machines, `TAGS=<tags>` the task slices); refreshes the machines' SSH host keys first (`FORCE=1` after a host rebuild) |
+| `make rotate [SECRET...] HOST=<machine>` | Back up the vault under `backup/vaults/<machine>/`, rotate generated vault secrets (or just the named ones), then re-run `bootstrap-accounts` |
 | `make info` | Query the pinned ref, target and profile list without building |
 | `make dry-run` | Validate inventory, knobs and build-host reachability without building (`HOST=<machine>`) |
 | `make print [HOST=<machine>]` | Print one machine's variables, including decrypted vault values |
 | `make deploy` | `bootstrap-accounts` then `build`; `HOST=<machine>` or `HOST=a,b` narrows the reachable machines |
-| `make prune [PURGE=1]` | Prune this project's builder caches (work + ccache; `PURGE=1` drops source trees and `dl/`; `HOST=<machine>` or `HOST=a,b` limits it) |
+| `make prune [PURGE=1]` | Prune this project's builder caches (work + ccache; `PURGE=1` also drops source trees, `dl/` and `image/`; `HOST=<machine>` or `HOST=a,b` limits it) |
 | `make lint` | Local validation (same commands CI runs) |
 
 ## Layout
@@ -75,6 +76,7 @@ playbooks/            build / info / bootstrap / validate_knobs / host_keys / cl
 roles/buildroot/      the source backend: preflight, tree+feeds, config, overlay,
                       container build, artifact fetch, metadata, info
 roles/helpers/        vault read/write/generate helpers
+roles/users/          account/key/sudo identity contract (root/iac/admin, gui/api)
 roles/sshd/           key-only SSH hardening (applied by make build/deploy, tag sshd)
 scripts/              control-node helpers (agent runner, audit, privacy, vault sort)
 ```
@@ -86,9 +88,10 @@ account and its sudoers file, the human `admin` account, SSH keys, sshd hardenin
 and Docker `daemon.json`) converges on identical desired state, so the same knobs
 may be enabled in both: the second run re-derives the same values and reports no
 change. A diverging admin password fails loudly instead of rotating the other
-project's password; keep the sshd policy knobs identical on both projects. This project only ever
-writes below `~/.cache/openwrt-builder` (its own `source/`, `dl/`, `ccache/`,
-`work/`) plus the control node's `artifacts/`.
+project's password; keep the sshd policy knobs identical on both projects.
+Beyond the shared system-layer files, this project writes below
+`~/.cache/openwrt-builder` (`source/`, `dl/`, `ccache/`, shared `work/`) plus
+the control node's `artifacts/`.
 
 ## Docs
 

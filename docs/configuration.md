@@ -19,8 +19,17 @@ own `host_vars`.
 | `inventory/knob_schema.yml` | committed validation expression per top-level operator knob |
 
 The committed files are `inventory/hosts.yml.example`, the project-owned baseline
-`group_vars/all/main.yml`, and the `group_vars/builders/*.example` +
-`host_vars/example/` templates; the real files are gitignored.
+`group_vars/all/main.yml`, `group_vars/all/router_requirements.yml`,
+`inventory/custom/build-image/Dockerfile.example`, and the
+`group_vars/builders/*.example` + `host_vars/example/` templates; the real files
+are gitignored.
+
+The identity contract in `group_vars/builders/main.yml` also accepts optional
+`gui.login`/`gui.privileges` and `api.access` blocks on an identity (following
+the canonical `users` schema); enabling `users.iac.api.access` requires non-empty
+`vault_api_key` and `vault_api_secret`, and admin GUI auth may use
+`vault_user_admin_gui_password` (falling back to the admin PAM password in
+`group_vars/all/main.yml`).
 
 ## Knob validation
 
@@ -30,8 +39,9 @@ plus the structure of each `build_variants` entry (including the nested `source`
 `network`, `system`, `statistics` and `administration` blocks). `make lint` and
 `make build` run it before any change, so a malformed knob fails with its name and
 the received value instead of midway through a build. The schema must cover every
-top-level key of `inventory/host_vars/example/main.yml`; the play fails when they
-drift apart.
+top-level key of the union of `inventory/host_vars/example/main.yml` and
+`inventory/group_vars/builders/main.yml.example`; the play fails when they drift
+apart.
 
 The variant checks also reject unknown keys inside a block, duplicate variant
 names, and any remaining example placeholder (`<release-tag-or-commit>`,
@@ -455,8 +465,8 @@ administration:
 
 A first full source build takes tens of minutes and roughly 30 GB
 (`build_dir` + `dl/` + `ccache/`); an incremental `make world` after that takes
-minutes. `make prune PURGE=1` throws the source trees and `dl/` away, so the
-next build is full again.
+minutes. `make prune PURGE=1` throws the source trees, `dl/` and `image/` away,
+so the next build is full again.
 
 `mirrors.apt` only covers the build host's and build image's own Debian packages;
 a source build still downloads the firmware sources and `dl/` from the URLs the

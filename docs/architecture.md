@@ -19,8 +19,9 @@ isolation work.
   (bootstrap password probe only), `passlib`, and — only as a fallback — Keychain 3.
 - **Build host** — a separate machine (by default) running Docker Engine,
   reachable over SSH as the configured identity, with the `docker` Python SDK
-  importable by its interpreter. It needs no compilers: the role asserts only the
-  Docker CLI/daemon and SDK in preflight.
+  importable by its interpreter plus the host-side feed tooling (`make`, a
+  gawk-compatible `awk`, `perl` and `git`). It needs no compilers: the role
+  checks the Docker CLI/daemon and SDK and probes GNU make/awk in preflight.
 
 Keeping the toolchain in the image is what lets this project share a machine with
 `openwrt-image-builder-iac`: neither project installs build packages into the
@@ -43,16 +44,19 @@ each.
 - `inventory/group_vars/builders/` — machine-wide operator overrides, local-only
   (e.g. `users`, `sshd`, `mirrors.docker_registry`).
 
-Committed: `group_vars/all/main.yml`, `host_vars/example/` and the
-`group_vars/builders/*.example` templates; the real `group_vars/builders/main.yml`
-and `vault*.yml` are local-only.
+Committed: `group_vars/all/main.yml`, `group_vars/all/router_requirements.yml`,
+`host_vars/example/`, `inventory/custom/build-image/Dockerfile.example` and the
+`group_vars/builders/*.example` templates; the real
+`group_vars/builders/main.yml` and `vault*.yml` are local-only.
 
 ## Dependency model
 
-- **`make install` is the only dependency entry point.** Every other target
-  depends on it (build/info/bootstrap-accounts go through the internal
-  `run-playbook`). In order it ensures: the toolchain (`ensure-toolchain`:
-  python >= 3.8 + openssl), `ensure-sshpass`, `ensure-keychain`,
+- **`make install` is the dependency entry point** used by `lint` and the
+  playbook targets (`build`, `info`, `bootstrap-accounts`, `deploy`, `dry-run`,
+  `rotate`) through the internal `run-playbook` helpers; lightweight
+  file/vault targets (`prep`, `edit`, `view`, `print`, `test`, `prune`) do not
+  depend on it. In order it ensures: the toolchain (`ensure-toolchain`: python
+  >= 3.8 + openssl), `ensure-sshpass`, `ensure-keychain`,
   `ensure-ansible-collections`, `ensure-passlib`. These are internal (`ensure-*`,
   no help entry) and fail loudly — no silent fallbacks.
 - The **docker Python SDK is a build-host dependency**, not a control-node one.
@@ -69,14 +73,16 @@ and `vault*.yml` are local-only.
   `agent-needed` finds a key whose permissions OpenSSH would refuse (e.g. `0777`
   on the WSL `/mnt/c` mount), loads the configured keys via
   `playbooks/ssh_agent_load.yml` (stdin escape hatch, gated by
-  `AGENT_ALLOW_INSECURE=1` plus a passphrase-protected key; identities expire
-  after `agent_key_lifetime`, default `8h`), and the runner retries once on
+  `AGENT_ALLOW_INSECURE=1` with a warning; a passphrase is not required;
+  identities expire after `agent_key_lifetime`, default `8h`), and the runner
+  retries once on
   a refused key. Correctly permissioned keys and password auth connect directly,
   with no agent.
 - **The build image** is built on the build host from
   `roles/buildroot/files/Dockerfile` (copied to
-  `~/.cache/openwrt-builder/image/Dockerfile`): `setup` rebuilds it only when
-  that file changes, under one stable tag (`cwbitz/openwrt-buildroot`). The
+  `~/.cache/openwrt-builder/image/Dockerfile`): `setup` rebuilds it when that
+  file or `mirrors.apt` changes, under one stable tag
+  (`cwbitz/openwrt-buildroot`). The
   recorded metadata names the tag and the Dockerfile digest, so an artifact
   identifies the exact environment without a manual version suffix. A variant that
   needs extra tools sets `source.build_image` and is built from the gitignored
@@ -109,14 +115,19 @@ paths, while `group_vars/all/main.yml` resolves the connection vars
    the probed identity; when it already is `iac`, it only applies the optional
    pubkey/sudo state. This self-heals a deleted/rotated credential.
 3. **Sets credentials**: a supplied public key
-   (`users.<id>.ssh.public_key`, a control-node path) authorizes key auth;
-   otherwise an empty `vault_user_iac_pam_password` is generated into the machine's
-   vault under the same name (existing non-empty values are never rotated). It
-   optionally provisions the human `admin` account when
-   `users.admin.create` is set.
+   (`users.<id>.ssh.public_key`, a control-node path) authorizes key auth. The
+   `users` role requires both `users.iac.ssh.public_key` and
+   `users.iac.ssh.private_key` paths and non-empty
+   `vault_user_iac_pam_password` and `vault_user_root_pam_password` values; it
+   also validates optional `gui.login`/`gui.privileges` and `api.access` blocks
+   (API access asserts `vault_api_key`/`vault_api_secret`). It optionally
+   provisions the human `admin` account when `users.admin.create` is set.
 4. **Grants sudo**: NOPASSWD for the automation account, password sudo for the
-   human admin. Password hashes use a per-account random salt with
-   `update_password: on_create`, so re-runs are idempotent.
+   human admin. `roles/users` creates ordinary accounts with
+   `update_password: on_create`; `bootstrap.yml` preserves an existing admin
+   hash's salt/rounds (5000 default) and uses compare-before-write (`update_password:
+   always` on its own task), refusing a divergent vault value instead of
+   rotating the other project's password.
 
 ## Secrets model
 
