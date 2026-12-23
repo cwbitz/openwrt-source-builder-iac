@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.6](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.7.5...v0.7.6) (2026-12-23)
+
+
+### Bug Fixes
+
+* **bootstrap:** read admin username in public key specs ([#13](https://github.com/cwbitz/openwrt-source-builder-iac/issues/13)) ([a60e6a3](https://github.com/cwbitz/openwrt-source-builder-iac/commit/a60e6a324d829006bbaac9d7a9ba41a390bff225))
+
 ## [0.7.5](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.7.4...v0.7.5) (2026-12-23)
 
 
