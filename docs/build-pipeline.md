@@ -13,8 +13,10 @@ per variant and are individually selectable with `--tags`
 
 1. **preflight** — asserts the variant carries a usable `source` block and a real
    `source.profile` (no example placeholder), then asserts the Docker CLI/daemon
-   and the `docker` Python SDK on the build host, the free-space floor
-   (`source_min_free_gb`), and derives the effective job count.
+   and the `docker` Python SDK on the build host plus GNU `make` and a
+   gawk-compatible `awk` (the host-side `scripts/feeds` also needs `perl` and
+   `git`), the free-space floor (`source_min_free_gb`), and derives the
+   effective job count.
 2. **modules** — resolves the active modules: a module mapping with any field set
    counts as enabled (an empty mapping is off), plus each boolean module flag
    (`disable-ipv6`).
@@ -29,8 +31,8 @@ per variant and are individually selectable with `--tags`
    kernel options, kconfig switches, packages/removals, download folder, ccache).
 6. **overlay** — renders the enabled modules' uci-defaults, the `network` block
    and the variant's `custom_overlay`, and installs them as `<src>/files/`.
-7. **build** — runs the pinned build container (`defconfig` → `download` →
-   `world`), then asserts the requested kernel options and kconfig switches
+7. **build** — runs the pinned build container (`defconfig` → optional `clean`
+   → `download` → `world`), then asserts the requested kernel options and kconfig switches
    survived, the kernel config carries them, `.BTF` exists when requested, every
    requested package is still `=y`, and removed packages are absent from
    `.manifest`.
@@ -48,7 +50,7 @@ The cached tree is `~/.cache/openwrt-builder/source/<key>` with
 
 - copies `roles/buildroot/files/Dockerfile` into
   `~/.cache/openwrt-builder/image/` and builds/keeps the image from it (rebuilt
-  only when the Dockerfile changes; never pulled from a registry);
+  when the Dockerfile or `mirrors.apt` changes; never pulled from a registry);
 - `git init`s the tree if needed, points `origin` at `source.repo_url`, then
   fetches `source.ref` with `--depth 1`, falling back to a full ref fetch and then
   a whole-history fetch when the server will not serve the requested object;
@@ -122,8 +124,9 @@ build.
 
 `templates/build.sh.j2` runs inside the container:
 
-1. optional `make clean` (`source.clean`; keeps `dl/` and `ccache/`);
-2. `make defconfig` with `TMPDIR` on disk and `CCACHE_DIR=/ccache`;
+1. `make defconfig` with `TMPDIR` on disk and `CCACHE_DIR=/ccache`;
+2. optional `make clean` (`source.clean`; keeps `dl/` and `ccache/`; runs after
+   `defconfig` because `clean` depends on the generated `.config`);
 3. **asserts every requested kernel option, kconfig switch and package survived
    `defconfig`** — the config is re-derived from the dependency graph, so a
    missing option fails here instead of silently shipping a kernel without
@@ -186,8 +189,9 @@ Plain user-space packages are unaffected — the package architecture
 | `<repo>/artifacts/<artifact_id>/build-info/` | resolved commit, feeds, final `.config`, `source.json` |
 
 `<artifact_id>` is `<machine>-<variant>-sourcebuilder-<target>-<ref>-<digest>`, where the
-digest covers the variant's kernel/config options, packages, profile, rootfs size
-and image name — a changed variant therefore gets its own directory instead of
+digest covers the variant's kernel options, kconfig switches (`source.config`),
+packages, declared feeds, role/router requirements, profile, rootfs size and
+image name — a changed variant therefore gets its own directory instead of
 overwriting the previous build's artifacts.
 
 Only `bin/targets` is fetched (never the `bin/packages` tree), with the

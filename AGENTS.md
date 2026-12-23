@@ -15,8 +15,10 @@ lives in `roles/buildroot/`; the key-only SSH hardening lives in
 
 - `make help` — aligned target list; overridable variables (`HOST`, `TAGS`,
   `PURGE`) are shown inline. `help` is listed last.
-- `make install` — the sole dependency entry point (toolchain, collections,
-  `sshpass`, `passlib`, Keychain). Every other target depends on it.
+- `make install` — the dependency entry point (toolchain, collections,
+  `sshpass`, `passlib`, Keychain) used by `lint` and the playbook targets;
+  `prep`, `edit`, `view`, `print`, `dry-run`, `test` and `prune` do not depend
+  on it.
 - `make prep HOST=<name> IP=<addr>` — scaffold `inventory/hosts.yml`,
   `group_vars/builders/main.yml` comment-free from the examples, plus
   `host_vars/<name>/` (with a `build_variants` list); add `<name>` under
@@ -30,6 +32,10 @@ lives in `roles/buildroot/`; the key-only SSH hardening lives in
   the selection.
 - `make deploy` — one-click: `bootstrap-accounts` then `build`; machines marked
   `is_test_host: true` are skipped unless `HOST` names them.
+- `make rotate [SECRET...] HOST=<machine>` — rotate project-generated vault
+  secrets (`vault_user_iac_pam_password`, `vault_user_admin_pam_password`),
+  backing up the vault under `backup/vaults/<machine>/` and re-running
+  `bootstrap-accounts`; exactly one machine is required.
 - `make build` / `make info` — build every variant (machines in parallel) / query
   the pinned ref and profile list; limit the reachable machines with
   `HOST=<machine>` (or `HOST=a,b`) and select task slices with `TAGS=<tags>`.
@@ -163,12 +169,12 @@ configured identically in both, so a later run is a no-op:
 |---|---|---|
 | `iac` account (uid/gid 6000, NOPASSWD sudo, docker group) | first bootstrap | same desired state |
 | `/etc/sudoers.d/90-openwrt-builder-iac` | first bootstrap | **keep this exact name** |
-| `vault_user_iac_pam_password` | — | leave empty in both; use a key |
+| `vault_user_iac_pam_password` | — | required non-empty here (source `roles/users` asserts it); keep the same value in both projects if shared |
 | human `admin` account | either project | same `vault_user_admin_pam_password`; a mismatch fails loudly |
 | `/etc/docker/daemon.json` | either project | same `mirrors.docker_registry`; merged idempotently |
 | sshd hardening drop-in | either project | same filename + `sshd.permit_root_login`; a mismatch fails loudly |
 | `~/.cache/openwrt-builder/source|dl|ccache` | this project | never removed by others |
-| `~/.cache/openwrt-builder/work|artifacts` | image-builder project | not touched |
+| `~/.cache/openwrt-builder/work|artifacts` | image-builder project | `work/` is shared and removed by this project's `make prune`; `artifacts/` is untouched |
 
 ### Both projects may set the same knobs to true
 
@@ -213,7 +219,10 @@ as `iac` and converges.
   identity wiring, the plugin interface derived from it, and the per-machine
   vault path.
 - `inventory/group_vars/builders/main.yml` — machine-wide operator overrides,
-  local only; template is `main.yml.example`.
+  local only; template is `main.yml.example`. It accepts the canonical identity
+  keys (`users.<id>.ssh.*` plus optional `gui.login`/`gui.privileges` and
+  `api.access`); `users.iac.api.access: true` requires `vault_api_key` and
+  `vault_api_secret`, and admin GUI auth may use `vault_user_admin_gui_password`.
 - `inventory/host_vars/<machine>/vault.yml` — that machine's connection
   passwords, local only; `make prep` scaffolds it encrypted (mode 0600) from
   `inventory/host_vars/example/vault.yml.example`.

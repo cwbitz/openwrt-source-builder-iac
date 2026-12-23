@@ -6,26 +6,25 @@
 # Only PASSWORDS live here; the account names and key paths are non-secret and
 # live in inventory/group_vars/builders/main.yml.
 #
-# A machine also managed by another IaC project should use SSH keys for the
-# `iac` account (users.iac.ssh.public_key in both projects) and leave
-# vault_user_iac_pam_password empty in both, so neither project generates a value
-# the other does not know.
+# A machine also managed by another IaC project should use the same SSH key
+# paths and the same password values in both projects, so neither project
+# generates or rotates a value the other does not know.
 
-# Probed [iac, root]; build/info use `iac`. Each identity needs a
-# password here and/or a key path in the group main.yml (SSH prefers the key).
+# Probed [iac, root]; build/info use `iac`. `roles/users` requires non-empty
+# root and iac passwords here and both `users.iac.ssh.public_key` and
+# `users.iac.ssh.private_key` paths in group_vars/builders/main.yml.
 vault_user_root_pam_password: ""
 # Optional human 'admin' account, created only when users.admin.create is true;
 # always gets a password (generated here when empty) for console login and sudo.
 vault_user_admin_pam_password: ""
-# The automation account bootstrap-accounts creates/repairs (name fixed). Its
-# password is generated here when no public key path is set in the group main.yml.
+# The automation account bootstrap-accounts creates/repairs (name fixed);
+# its PAM password is required non-empty by roles/users.
 vault_user_iac_pam_password: ""
 
 # ==============================================================================
 # Secrets written by the role (fill-if-empty; never rotated)
 # ==============================================================================
-#   vault_user_iac_pam_password       automation-account password, generated when no
-#                                 public key is given
+#   vault_user_iac_pam_password       automation-account PAM password
 #   vault_user_admin_pam_password     admin password, generated when users.admin.create
 #                                 is true and the value is empty
 # ==============================================================================
