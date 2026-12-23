@@ -14,7 +14,7 @@
 # root and iac passwords here and both `users.iac.ssh.public_key` and
 # `users.iac.ssh.private_key` paths in group_vars/builders/main.yml.
 vault_user_root_pam_password: ""
-# Optional human 'admin' account, created only when users.admin.create is true;
+# Optional human 'admin' account, created only when users.admin.username is set;
 # always gets a password (generated here when empty) for console login and sudo.
 vault_user_admin_pam_password: ""
 # The automation account bootstrap-accounts creates/repairs (name fixed);
@@ -25,6 +25,6 @@ vault_user_iac_pam_password: ""
 # Secrets written by the role (fill-if-empty; never rotated)
 # ==============================================================================
 #   vault_user_iac_pam_password       automation-account PAM password
-#   vault_user_admin_pam_password     admin password, generated when users.admin.create
+#   vault_user_admin_pam_password     admin password, generated when users.admin.username
 #                                 is true and the value is empty
 # ==============================================================================

@@ -18,7 +18,7 @@
 # build/info connect as `iac`. Each identity takes its password from the machine vault
 # and/or a key path here (SSH prefers the key; empty = not used). A pubkey path
 # is authorized for that account during bootstrap. The optional human 'admin'
-# account exists only while users.admin.create is true: it always gets a
+# account exists only while users.admin.username is set: it always gets a
 # password (generated into the machine vault when empty) plus any configured key;
 # false manages no admin account (least privilege).
 #
@@ -36,12 +36,6 @@ users:
     ssh:
       public_key: ""
       private_key: ""
-  admin:
-    create: false
-    name: "admin"
-    ssh:
-      public_key: ""
-
 # --- Host security (role sshd) -----------------------------------------------
 # Key-only SSH administration; root policy is independent.
 sshd:
