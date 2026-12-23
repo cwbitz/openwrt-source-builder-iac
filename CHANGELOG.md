@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.7.5](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.7.4...v0.7.5) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* **users:** 
+
+### Features
+
+* **users:** feat(users)!:  ([cb5f85d](https://github.com/cwbitz/openwrt-source-builder-iac/commit/cb5f85d966694f07d79d196e823eaf2da3d2146f))
+
 ## [0.7.4](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.7.3...v0.7.4) (2026-12-21)
 
 
