@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.7](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.7.6...v0.7.7) (2026-12-25)
+
+
+### Features
+
+* **vault:** enforce rotate policy, add make set, and converge PAM passwords ([#15](https://github.com/cwbitz/openwrt-source-builder-iac/issues/15)) ([8e4e4d0](https://github.com/cwbitz/openwrt-source-builder-iac/commit/8e4e4d02e87e22e3aa81f55efddb6ab732b907fa))
+
 ## [0.7.6](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.7.5...v0.7.6) (2026-12-23)
 
 
