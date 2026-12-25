@@ -32,10 +32,10 @@ lives in `roles/buildroot/`; the key-only SSH hardening lives in
   the selection.
 - `make deploy` — one-click: `bootstrap-accounts` then `build`; machines marked
   `is_test_host: true` are skipped unless `HOST` names them.
-- `make rotate [SECRET...] HOST=<machine>` — rotate project-generated vault
-  secrets (`vault_user_iac_pam_password`, `vault_user_admin_pam_password`),
-  backing up the vault under `backup/vaults/<machine>/` and re-running
-  `bootstrap-accounts`; exactly one machine is required.
+- `make rotate [SECRET...] HOST=<machine>` — policy-driven rotation
+  (`rotate_policy.yml`); the account PAM passwords and API credentials are declared
+  `rotate: never`, so no key is auto-rotatable and a request is refused. Exactly one machine is required when a policy makes a
+  key eligible.
 - `make build` / `make info` — build every variant (machines in parallel) / query
   the pinned ref and profile list; limit the reachable machines with
   `HOST=<machine>` (or `HOST=a,b`) and select task slices with `TAGS=<tags>`.
