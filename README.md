@@ -60,7 +60,7 @@ Artifacts land in `artifacts/<artifact_id>/targets/<target>/<subtarget>/` plus
 | `make prep [HOST=…] IP=…` | Scaffold `inventory/hosts.yml`, the group vars and `host_vars/<machine>/`; `HOST` is implied when the inventory holds one machine |
 | `make bootstrap-accounts` | Probe `iac → root` and create/repair the `iac` automation account |
 | `make build` | Build every variant (`HOST=<machine>` or `HOST=a,b` limits the machines, `TAGS=<tags>` the task slices); refreshes the machines' SSH host keys first (`FORCE=1` after a host rebuild) |
-| `make rotate [SECRET...] HOST=<machine>` | Back up the vault under `backup/vaults/<machine>/`, rotate generated vault secrets (or just the named ones), then re-run `bootstrap-accounts` |
+| `make rotate [SECRET...] HOST=<machine>` | Policy-driven rotation (`rotate_policy.yml`); all current keys are `rotate: never`, so it refuses until a key is explicitly made eligible |
 | `make info` | Query the pinned ref, target and profile list without building |
 | `make dry-run` | Validate inventory, knobs and build-host reachability without building (`HOST=<machine>`) |
 | `make print [HOST=<machine>]` | Print one machine's variables, including decrypted vault values |

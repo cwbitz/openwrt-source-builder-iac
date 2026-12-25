@@ -210,10 +210,10 @@ suppressed and the result is printed per variant.
   wrote in the meantime is never lost (the edited text is kept for a merge).
 - Values are Jinja-templated and shell-quoted automatically, so special
   characters are safe.
-- Rotate project-generated vault secrets with `make rotate HOST=<machine>` (or
-  name specific keys as arguments/`SECRET=<key>`): the vault is backed up under
-  `backup/vaults/<machine>/`, the selected generated values are replaced, then
-  `bootstrap-accounts` runs. Exactly one machine is required.
+- `make rotate [SECRET...] HOST=<machine>` is policy-driven by
+  `rotate_policy.yml`. This project declares every vault key as `rotate: never`, so
+  no key is eligible and rotation is refused; update the vault deliberately with
+  `make edit`.
 - **The built image carries the secrets it was built with** — treat artifacts as
   sensitive.
 
