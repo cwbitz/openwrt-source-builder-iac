@@ -106,7 +106,7 @@ paths, while `group_vars/all/main.yml` resolves the connection vars
 
 `make bootstrap-accounts` (once per machine):
 
-1. **Probes** `iac → root` over SSH on every machine (or only the
+1. **Probes** `iac → root → admin` over SSH on every machine (or only the
    machines selected by `HOST=…`) and uses the first identity that
    works on each. The probe runs on the selected builder hosts with
    `connection: local`, so the limit applies to the probe itself.
@@ -121,7 +121,9 @@ paths, while `group_vars/all/main.yml` resolves the connection vars
    `vault_user_iac_pam_password` and `vault_user_root_pam_password` values; it
    also validates optional `gui.login`/`gui.privileges` and `api.access` blocks
    (API access asserts `vault_api_key`/`vault_api_secret`). It optionally
-   provisions the human `admin` account when `users.admin.username` is set.
+   provisions the human `admin` account when `users.admin.username` is set; the
+   admin fallback needs `users.admin.ssh.private_key` (or password auth) and
+   `vault_user_admin_pam_password` for password sudo.
 4. **Grants sudo**: NOPASSWD for the automation account, password sudo for the
    human admin. `roles/users` creates ordinary accounts with
    `update_password: on_create`; `bootstrap.yml` preserves an existing admin

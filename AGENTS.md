@@ -25,7 +25,7 @@ lives in `roles/buildroot/`; the key-only SSH hardening lives in
   `builders.hosts` with `IP` as `ansible_host`; encrypt the vault (dir
   `0700`, file `0600`). `HOST` is implied when the inventory holds exactly one
   machine and required otherwise. Re-running does not overwrite existing files.
-- `make bootstrap-accounts` — once: probe `iac → root` on every machine
+- `make bootstrap-accounts` — once: probe `iac → root → admin` on every machine
   and create/repair the `iac` automation account (key-first, NOPASSWD sudo,
   `docker` group) plus the human `admin` account when `users.admin.username` is
   set; host keys are refreshed first. `HOST=<machine>` (or `HOST=a,b`) narrows

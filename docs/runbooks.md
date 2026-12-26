@@ -44,7 +44,7 @@ make prep HOST=builder-1 IP=203.0.113.50   # scaffolds group_vars + host_vars/<m
 make prep HOST=openwrt-src-prod-2 IP=203.0.113.51   # repeat for each machine
 make install
 make edit HOST=builder-1      # per-machine SSH identity vault
-make bootstrap-accounts       # once; probe iac -> root
+make bootstrap-accounts       # once; probe iac -> root -> admin
 # or, to bootstrap and then build everything in one shot:
 make deploy
 ```
@@ -64,7 +64,7 @@ validation refuses to build until they are replaced.
 
 ### `bootstrap-accounts`
 
-`make bootstrap-accounts` probes `iac → root` on **every** machine (or
+`make bootstrap-accounts` probes `iac → root → admin` on **every** machine (or
 only the machines named in `HOST=<machine>`/`HOST=a,b`) and uses the first
 identity that works on each; when that is not `iac`, it (re)creates the `iac`
 automation account (key-first, NOPASSWD sudo, the `docker` group when present)
@@ -74,7 +74,9 @@ credential. `roles/users` requires both `users.iac.ssh.public_key` and
 `vault_user_iac_pam_password` and `vault_user_root_pam_password`; ordinary
 account creation uses a per-account random salt with `update_password:
 on_create`, while the bootstrap admin task preserves an existing hash's
-salt/rounds and refuses a divergent vault value. See
+salt/rounds and refuses a divergent vault value. The optional admin fallback
+uses `users.admin.ssh.private_key` (or SSH password auth) and
+`vault_user_admin_pam_password` for password sudo. See
 [architecture](architecture.md) for the full model.
 
 ## 3. Build
