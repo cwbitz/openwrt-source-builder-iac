@@ -14,7 +14,7 @@
 # configured identically in both, so every later run converges to a no-op.
 
 # --- SSH connection identities (non-secret; passwords stay in the machine vault) ---
-# Probed in order [iac, root] by `make bootstrap-accounts`;
+# Probed in order [iac, root, admin] by `make bootstrap-accounts`;
 # build/info connect as `iac`. Each identity takes its password from the machine vault
 # and/or a key path here (SSH prefers the key; empty = not used). A pubkey path
 # is authorized for that account during bootstrap. The optional human 'admin'
@@ -22,7 +22,9 @@
 # password (generated into the machine vault when empty) plus any configured key;
 # false manages no admin account (least privilege).
 #
-# Identity contract (root/admin/iac), shared by every builder. The `iac`
+# Identity contract (root/admin/iac), shared by every builder. The admin
+# fallback logs in with users.admin.username using users.admin.ssh.private_key
+# and/or vault_user_admin_pam_password, and needs password sudo. The `iac`
 # automation account's fixed service uid/gid live in users.iac.uid/gid
 # (project-wide automation accounts use 6000-6499).
 users:
@@ -33,6 +35,11 @@ users:
   iac:
     uid: 6000
     gid: 6000
+    ssh:
+      public_key: ""
+      private_key: ""
+  admin:
+    username: ""
     ssh:
       public_key: ""
       private_key: ""
