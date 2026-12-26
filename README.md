@@ -38,8 +38,7 @@ Two consequences to know before you switch:
 ## Quick start
 
 ```bash
-mise install                 # pinned toolchain (.tool-versions)
-make install                 # collections + control-node dependencies
+make install                 # pinned toolchain, collections and control-node dependencies
 make prep HOST=builder-1 IP=203.0.113.50
 $EDITOR inventory/host_vars/builder-1/main.yml   # real source.ref/target/profile
 make edit HOST=builder-1     # the machine's connection vault
@@ -58,15 +57,18 @@ Artifacts land in `artifacts/<artifact_id>/targets/<target>/<subtarget>/` plus
 |--------|--------------|
 | `make install` | Sole dependency entry point (toolchain, collections, sshpass, passlib, Keychain) |
 | `make prep [HOST=…] IP=…` | Scaffold `inventory/hosts.yml`, the group vars and `host_vars/<machine>/`; `HOST` is implied when the inventory holds one machine |
+| `make edit [HOST=…]` / `make view [HOST=…]` | Edit a machine's connection vault (keys sorted on save), or print one/all vaults; a single machine is implied when `HOST` is omitted |
 | `make bootstrap-accounts` | Probe `iac → root` and create/repair the `iac` automation account |
 | `make build` | Build every variant (`HOST=<machine>` or `HOST=a,b` limits the machines, `TAGS=<tags>` the task slices); refreshes the machines' SSH host keys first (`FORCE=1` after a host rebuild) |
 | `make rotate [SECRET...] HOST=<machine>` | Policy-driven rotation (`rotate_policy.yml`); all current keys are `rotate: never`, so it refuses until a key is explicitly made eligible |
+| `make set <VAULT>... HOST=<machine>` | Replace eligible vault secrets from a hidden prompt, back up and atomically write the vault, then re-run `bootstrap-accounts`; keys declared `set: manual` (including persistent state) are refused |
 | `make info` | Query the pinned ref, target and profile list without building |
 | `make dry-run` | Validate inventory, knobs and build-host reachability without building (`HOST=<machine>`) |
 | `make print [HOST=<machine>]` | Print one machine's variables, including decrypted vault values |
 | `make deploy` | `bootstrap-accounts` then `build`; `HOST=<machine>` or `HOST=a,b` narrows the reachable machines |
 | `make prune [PURGE=1]` | Prune this project's builder caches (work + ccache; `PURGE=1` also drops source trees, `dl/` and `image/`; `HOST=<machine>` or `HOST=a,b` limits it) |
-| `make lint` | Local validation (same commands CI runs) |
+| `make lint` | Local validation (same commands CI runs); `make test` runs the helper unit suite |
+| `make help` | Show the public target list |
 
 ## Layout
 
