@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.8](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.7.7...v0.7.8) (2026-12-26)
+
+
+### Bug Fixes
+
+* **bootstrap:** add admin as the last SSH bootstrap identity ([#19](https://github.com/cwbitz/openwrt-source-builder-iac/issues/19)) ([35df27b](https://github.com/cwbitz/openwrt-source-builder-iac/commit/35df27b0c3174fbce34c90c2567754168911a4f4))
+
 ## [0.7.7](https://github.com/cwbitz/openwrt-source-builder-iac/compare/v0.7.6...v0.7.7) (2026-12-25)
 
 
