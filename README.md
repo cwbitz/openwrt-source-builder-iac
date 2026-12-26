@@ -12,7 +12,7 @@ One inventory host = one build machine; one variant = one pinned source build.
 
 Ansible IaC that compiles **OpenWrt from source** on a build host: pinned git ref,
 feeds, kernel options (BTF/ftrace and friends), packages, first-boot overlay and
-output artifacts — all declared in inventory, driven by `make build`.
+output artifacts — all declared in inventory, built by the `deploy` flow.
 
 The build host needs Docker plus a small host-side set for `scripts/feeds`
 (`make`, `perl`, `git` and a gawk-compatible `awk`): the buildroot toolchain
@@ -35,15 +35,17 @@ Two consequences to know before you switch:
   module ABI, so `opkg install kmod-*` from the official release fails. Package
   the modules you need into the image instead.
 
-## Quick start
+## Quick Start
+
+Run `make help` for the public target list. A minimal first build:
 
 ```bash
 make install                 # pinned toolchain, collections and control-node dependencies
 make prep HOST=builder-1 IP=203.0.113.50
 $EDITOR inventory/host_vars/builder-1/main.yml   # real source.ref/target/profile
 make edit HOST=builder-1     # the machine's connection vault
-make bootstrap-accounts      # once per machine; creates the `iac` account
-make build                   # every variant, machines in parallel
+make dry-run HOST=builder-1  # validate inventory, knobs and reachability
+make deploy                  # create the iac account, then build every variant
 ```
 
 Artifacts land in `artifacts/<artifact_id>/targets/<target>/<subtarget>/` plus
@@ -51,24 +53,30 @@ Artifacts land in `artifacts/<artifact_id>/targets/<target>/<subtarget>/` plus
 `.config`, and a hash of it), where `<artifact_id>` is
 `<machine>-<variant>-sourcebuilder-<target>-<ref>-<digest>`.
 
-## Commands
+## Makefile Targets
+
+Run `make help` for the public target list (below). Internal and stage targets
+are hidden from `make help` and documented in [`AGENTS.md`](AGENTS.md) /
+[`docs/runbooks.md`](docs/runbooks.md).
 
 | Target | What it does |
 |--------|--------------|
 | `make install` | Sole dependency entry point (toolchain, collections, sshpass, passlib, Keychain) |
 | `make prep [HOST=…] IP=…` | Scaffold `inventory/hosts.yml`, the group vars and `host_vars/<machine>/`; `HOST` is implied when the inventory holds one machine |
 | `make edit [HOST=…]` / `make view [HOST=…]` | Edit a machine's connection vault (keys sorted on save), or print one/all vaults; a single machine is implied when `HOST` is omitted |
-| `make bootstrap-accounts` | Probe `iac → root` and create/repair the `iac` automation account |
-| `make build` | Build every variant (`HOST=<machine>` or `HOST=a,b` limits the machines, `TAGS=<tags>` the task slices); refreshes the machines' SSH host keys first (`FORCE=1` after a host rebuild) |
 | `make rotate [SECRET...] HOST=<machine>` | Policy-driven rotation (`rotate_policy.yml`); all current keys are `rotate: never`, so it refuses until a key is explicitly made eligible |
-| `make set <VAULT>... HOST=<machine>` | Replace eligible vault secrets from a hidden prompt, back up and atomically write the vault, then re-run `bootstrap-accounts`; keys declared `set: manual` (including persistent state) are refused |
+| `make set <VAULT>... HOST=<machine>` | Replace eligible vault secrets from a hidden prompt, back up and atomically write the vault, then apply; keys declared `set: manual` (including persistent state) are refused |
+| `make deploy` | Create the `iac` account, then build every variant (`HOST=<machine>` or `HOST=a,b` narrows the machines, `TAGS=<tags>` the task slices; `FORCE=1` after a host rebuild) |
 | `make info` | Query the pinned ref, target and profile list without building |
+| `make prune [PURGE=1]` | Prune this project's builder caches (work + ccache; `PURGE=1` also drops source trees, `dl/` and `image/`; `HOST=<machine>` or `HOST=a,b` limits it) |
 | `make dry-run` | Validate inventory, knobs and build-host reachability without building (`HOST=<machine>`) |
 | `make print [HOST=<machine>]` | Print one machine's variables, including decrypted vault values |
-| `make deploy` | `bootstrap-accounts` then `build`; `HOST=<machine>` or `HOST=a,b` narrows the reachable machines |
-| `make prune [PURGE=1]` | Prune this project's builder caches (work + ccache; `PURGE=1` also drops source trees, `dl/` and `image/`; `HOST=<machine>` or `HOST=a,b` limits it) |
-| `make lint` | Local validation (same commands CI runs); `make test` runs the helper unit suite |
 | `make help` | Show the public target list |
+
+Internal targets `make lint` (syntax check, `ansible-lint`, `yamllint`,
+`shellcheck`, knob audit, policy/privacy/script-mode checks, `gitleaks`) and
+`make test` (helper unit suite) run the same checks as CI and are hidden from
+`make help`.
 
 ## Layout
 
@@ -79,7 +87,7 @@ roles/buildroot/      the source backend: preflight, tree+feeds, config, overlay
                       container build, artifact fetch, metadata, info
 roles/helpers/        vault read/write/generate helpers
 roles/users/          account/key/sudo identity contract (root/iac/admin, gui/api)
-roles/sshd/           key-only SSH hardening (applied by make build/deploy, tag sshd)
+roles/sshd/           key-only SSH hardening (applied by make deploy, tag sshd)
 scripts/              control-node helpers (agent runner, audit, privacy, vault sort)
 ```
 
